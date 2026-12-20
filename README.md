@@ -4,6 +4,8 @@
 
 An end-to-end analysis of the UCI Online Retail II transaction dataset (1,067,371 transaction lines across two years). The workflow downloads the original public data, validates and cleans transactions, loads a queryable SQLite database, produces business KPI tables, and provides an interactive Streamlit dashboard.
 
+![E-commerce BI dashboard](docs/screenshots/dashboard.png)
+
 > **Data integrity:** This is a real historical dataset from a UK online retailer, not data from a current company or the author's employer. Revenue is calculated from quantity × unit price in GBP. This dataset does not contain cost of goods sold, so the project reports revenue—not profit or margin.
 
 ## Business questions
@@ -19,7 +21,7 @@ Python · Pandas · SQLite · PostgreSQL SQL · Excel · Power BI · Streamlit �
 ## Get the data and run
 ```bash
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+source .venv/bin/activate   # Windows: .venv\\Scripts\\activate
 pip install -r requirements.txt
 python download_data.py
 python pipeline.py
@@ -49,4 +51,4 @@ Chen, D. (2012). *Online Retail II*. UCI Machine Learning Repository. DOI: https
 - Historical UK retailer data should not be presented as a current market benchmark.
 
 ## Reproducibility
-All transformations are scripted. Do not quote performance or business-impact claims unless they are produced by a fresh run and explained in context.
+The GitHub Actions workflow downloads the public dataset, runs the pipeline, validates generated tables and database row counts, and captures a screenshot from the live dashboard. It does not claim business impact or profitability.
