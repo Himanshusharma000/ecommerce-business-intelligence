@@ -10,7 +10,11 @@ def load_source():
     files = list(RAW.glob("*.xlsx"))
     if not files:
         raise FileNotFoundError("Run python download_data.py first.")
-    frames = [pd.read_excel(f) for f in files]
+    frames = []
+    for path in files:
+        # Online Retail II is published as two Excel worksheets (one per year).
+        sheets = pd.read_excel(path, sheet_name=None)
+        frames.extend(sheets.values())
     return pd.concat(frames, ignore_index=True)
 
 def main():
