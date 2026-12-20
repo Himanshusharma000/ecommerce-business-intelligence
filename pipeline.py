@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import sqlite3
 import pandas as pd
 
@@ -60,6 +61,19 @@ def main():
     s["cohort_index"] = ((s.order_month.dt.year-s.cohort_date.dt.year)*12 + s.order_month.dt.month-s.cohort_date.dt.month + 1)
     cohort = s.groupby(["cohort_month","cohort_index"]).CustomerID.nunique().rename("customers").reset_index()
     cohort.to_csv(OUT/"cohort_retention.csv",index=False)
+    summary = {
+        "source_dataset": "UCI Online Retail II",
+        "source_rows": int(len(df)),
+        "positive_sales_lines": int(len(sales)),
+        "orders": int(sales.InvoiceNo.nunique()),
+        "customers_with_id": int(sales.CustomerID.nunique()),
+        "revenue_gbp": round(float(sales.line_value.sum()), 2),
+        "period_start": str(sales.InvoiceDate.min().date()),
+        "period_end": str(sales.InvoiceDate.max().date()),
+        "currency": "GBP",
+        "interpretation": "Historical transaction revenue; not profit or margin."
+    }
+    (OUT / "run_summary.json").write_text(json.dumps(summary, indent=2))
     print(f"Processed {len(df):,} rows; retained {len(sales):,} positive sales lines.")
     print(f"Net sales revenue (GBP): £{sales.line_value.sum():,.2f}")
 if __name__ == "__main__": main()
