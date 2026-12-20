@@ -1,15 +1,36 @@
-name: Python quality checks
+name: Data pipeline validation
 on:
   push:
   pull_request:
   workflow_dispatch:
 jobs:
-  compile:
+  validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Compile Python files
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Compile source
         run: python -m compileall -q .
+      - name: Download public UCI dataset
+        run: python download_data.py
+      - name: Run cleaning and BI pipeline
+        run: python pipeline.py
+      - name: Validate generated business outputs
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import pandas as pd, sqlite3
+          expected = ["data/processed/retail_clean.csv", "data/processed/retail.db", "outputs/monthly_kpis.csv", "outputs/country_kpis.csv", "outputs/product_kpis.csv", "outputs/customer_rfm.csv", "outputs/cohort_retention.csv"]
+          missing = [p for p in expected if not Path(p).exists() or Path(p).stat().st_size == 0]
+          assert not missing, f"Missing or empty outputs: {missing}"
+          sales = pd.read_csv("data/processed/retail_clean.csv")
+          assert len(sales) > 0 and (sales["Quantity"] > 0).all() and (sales["UnitPrice"] > 0).all()
+          with sqlite3.connect("data/processed/retail.db") as con:
+              assert con.execute("SELECT COUNT(*) FROM sales").fetchone()[0] == len(sales)
+          print(f"Validated {len(sales):,} cleaned sales lines and all BI outputs.")
+          PY
