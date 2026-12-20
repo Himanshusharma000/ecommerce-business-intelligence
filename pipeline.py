@@ -71,9 +71,9 @@ def main():
         "period_start": str(sales.InvoiceDate.min().date()),
         "period_end": str(sales.InvoiceDate.max().date()),
         "currency": "GBP",
-        "interpretation": "Historical transaction revenue; not profit or margin."
+        "interpretation": "Sum of positive sales lines before deducting cancellations/returns; not profit, margin or net revenue after returns."
     }
     (OUT / "run_summary.json").write_text(json.dumps(summary, indent=2))
     print(f"Processed {len(df):,} rows; retained {len(sales):,} positive sales lines.")
-    print(f"Net sales revenue (GBP): £{sales.line_value.sum():,.2f}")
+    print(f"Positive-sales transaction revenue (GBP): £{sales.line_value.sum():,.2f}")
 if __name__ == "__main__": main()
