@@ -29,15 +29,21 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import pandas as pd, sqlite3
-          expected = ["data/processed/retail_clean.csv", "data/processed/retail.db", "outputs/monthly_kpis.csv", "outputs/country_kpis.csv", "outputs/product_kpis.csv", "outputs/customer_rfm.csv", "outputs/cohort_retention.csv"]
+          expected = ["data/processed/retail_clean.csv", "data/processed/retail.db", "outputs/monthly_kpis.csv", "outputs/country_kpis.csv", "outputs/product_kpis.csv", "outputs/customer_rfm.csv", "outputs/cohort_retention.csv", "outputs/run_summary.json"]
           missing = [p for p in expected if not Path(p).exists() or Path(p).stat().st_size == 0]
           assert not missing, f"Missing or empty outputs: {missing}"
           sales = pd.read_csv("data/processed/retail_clean.csv")
           assert len(sales) > 0 and (sales["Quantity"] > 0).all() and (sales["UnitPrice"] > 0).all()
           with sqlite3.connect("data/processed/retail.db") as con:
               assert con.execute("SELECT COUNT(*) FROM sales").fetchone()[0] == len(sales)
+          summary = __import__("json").loads(Path("outputs/run_summary.json").read_text())
+          assert summary["source_rows"] > 1_000_000 and summary["positive_sales_lines"] == len(sales)
           print(f"Validated {len(sales):,} cleaned sales lines and all BI outputs.")
           PY
+      - name: Stage public aggregate run summary
+        run: |
+          mkdir -p docs
+          cp outputs/run_summary.json docs/run_summary.json
       - name: Install browser for genuine dashboard screenshot
         run: |
           pip install playwright
@@ -72,7 +78,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots/dashboard.png
+          git add docs/screenshots/dashboard.png docs/run_summary.json
           if ! git diff --cached --quiet; then
             git commit -m "Add verified dashboard screenshot"
             git push
