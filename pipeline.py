@@ -17,6 +17,8 @@ def main():
     for p in (OUT, PROCESSED): p.mkdir(parents=True, exist_ok=True)
     df = load_source()
     df.columns = [str(c).strip().replace(" ", "") for c in df.columns]
+    # UCI publishes these fields as Invoice and Price; normalize to the pipeline schema.
+    df = df.rename(columns={"Invoice": "InvoiceNo", "Price": "UnitPrice"})
     required = {"InvoiceNo","StockCode","Description","Quantity","InvoiceDate","UnitPrice","CustomerID","Country"}
     missing = required - set(df.columns)
     if missing: raise ValueError(f"Missing expected columns: {sorted(missing)}")
