@@ -1,0 +1,12 @@
+{
+  "source_dataset": "UCI Online Retail II",
+  "source_rows": 1067371,
+  "positive_sales_lines": 1041670,
+  "orders": 40077,
+  "customers_with_id": 5878,
+  "revenue_gbp": 20972594.57,
+  "period_start": "2009-12-01",
+  "period_end": "2011-12-09",
+  "currency": "GBP",
+  "interpretation": "Historical transaction revenue; not profit or margin."
+}
