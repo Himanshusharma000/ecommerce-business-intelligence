@@ -1,57 +1,138 @@
+<div align="center">
+
 # E-commerce Business Intelligence & Revenue Analytics
 
-**Portfolio case study | Data / BI Analyst**
+**An end-to-end retail analytics case study built around real transaction data**
 
-An end-to-end analysis of the UCI Online Retail II transaction dataset (1,067,371 transaction lines across two years). The workflow downloads the original public data, validates and cleans transactions, loads a queryable SQLite database, produces business KPI tables, and provides an interactive Streamlit dashboard.
+[![CI](https://github.com/Himanshusharma000/ecommerce-business-intelligence/actions/workflows/python-quality.yml/badge.svg)](https://github.com/Himanshusharma000/ecommerce-business-intelligence/actions/workflows/python-quality.yml)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
+![Pandas](https://img.shields.io/badge/Data-Pandas-150458)
+![Dashboard](https://img.shields.io/badge/App-Streamlit-FF4B4B)
+![License](https://img.shields.io/badge/Data%20license-CC%20BY%204.0-green)
+
+[Explore the code](https://github.com/Himanshusharma000/ecommerce-business-intelligence) · [Open the dataset](https://archive.ics.uci.edu/dataset/502/online+retail+ii) · [View workflow](https://github.com/Himanshusharma000/ecommerce-business-intelligence/actions)
+
+</div>
+
+---
+
+## Project at a glance
+
+This project turns a large, messy retail transaction export into a reproducible analytics workflow. It downloads the UCI Online Retail II workbook, validates and cleans transaction records, derives business KPIs, stores analysis-ready data in SQLite, and presents the results through an interactive Streamlit dashboard.
+
+The aim is to demonstrate the practical workflow expected in a junior **Data Analyst / BI Analyst** project: understand the data, make metric definitions explicit, clean carefully, answer business questions, and make the results easy to inspect.
 
 ![E-commerce BI dashboard](docs/screenshots/dashboard.png)
 
-> **Data integrity:** This is a real historical dataset from a UK online retailer, not data from a current company or the author's employer. Revenue is calculated from quantity × unit price in GBP. This dataset does not contain cost of goods sold, so the project reports revenue—not profit or margin.
+> **Important interpretation:** The source is historical data from a UK-based online retailer, not data from a current employer or live business. Revenue is calculated from quantity × unit price in GBP. The dataset does not include cost of goods sold, so this project does not claim profit or gross margin.
 
 ## Business questions
-- How do net sales, order volume and average order value change over time?
-- Which countries, products and customers contribute most to revenue?
-- How much value is associated with cancellations/returns?
-- How do customer cohorts repeat purchase over time?
-- Which customers are at risk of becoming inactive based on recency?
 
-## Stack
-Python · Pandas · SQLite · PostgreSQL SQL · Excel · Power BI · Streamlit · Plotly
+| Area | Questions explored |
+|---|---|
+| Sales performance | How do sales value, order activity and average order value change over time? |
+| Geography | Which countries contribute the most recorded sales value? |
+| Products | Which products account for the largest sales totals and quantities? |
+| Customers | Which customers have high recency, frequency or monetary value? |
+| Retention | How do repeat-purchase cohorts behave over time? |
+| Returns | What transaction value is associated with cancellation/return markers? |
 
-## Get the data and run
+## Workflow and architecture
+
+```mermaid
+flowchart TD
+    A[UCI Online Retail II workbook] --> B[Download and validate]
+    B --> C[Clean and standardise transactions]
+    C --> D[Feature engineering and KPI tables]
+    D --> E[(SQLite analytics database)]
+    D --> F[CSV analysis outputs]
+    E --> G[Streamlit dashboard]
+    F --> H[Excel / Power BI / SQL exploration]
+```
+
+### Main processing stages
+
+1. **Acquire** — download the public Excel workbook locally rather than committing a large raw file.
+2. **Validate** — check expected columns, types and usable transaction records.
+3. **Clean** — standardise source column names, handle missing values and prepare transaction-level fields.
+4. **Analyse** — derive monthly, country, product, customer RFM and cohort outputs.
+5. **Persist** — save cleaned data and analytical tables for repeatable querying.
+6. **Present** — explore the results in a Streamlit and Plotly dashboard.
+
+## Technology
+
+- **Python / Pandas** — ingestion, cleaning, transformation and analysis.
+- **SQLite** — portable local analytics database.
+- **SQL** — reusable analytical queries; PostgreSQL examples are included.
+- **Streamlit / Plotly** — interactive dashboard and visual exploration.
+- **Excel / Power BI** — downstream reporting workflow guidance and starter measures.
+
+## Run locally
+
 ```bash
+git clone https://github.com/Himanshusharma000/ecommerce-business-intelligence.git
+cd ecommerce-business-intelligence
+
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\\Scripts\\activate
+source .venv/bin/activate
+# Windows: .venv\Scripts\activate
+
 pip install -r requirements.txt
 python download_data.py
 python pipeline.py
 streamlit run app.py
 ```
-The UCI source workbook is about 43.5 MB and is intentionally not committed to Git. The downloader stores it in `data/raw/`; cleaned tables and the SQLite database are generated locally.
 
-## Verified run summary
-The CI workflow publishes aggregate results from the actual UCI dataset in [`docs/run_summary.json`](docs/run_summary.json). These figures describe historical transaction revenue only; they do not represent profit, current trading performance or business impact.
+The original workbook is approximately 43.5 MB. It is downloaded into `data/raw/`; generated data and database files are created locally and are not required to be committed.
 
-## Outputs
-- `data/processed/retail_clean.csv`
-- `data/processed/retail.db`
-- `outputs/monthly_kpis.csv`
-- `outputs/country_kpis.csv`
-- `outputs/product_kpis.csv`
-- `outputs/customer_rfm.csv`
-- `outputs/cohort_retention.csv`
+## Generated outputs
 
-## SQL, Power BI and Excel
-Run `sql/analysis.sql` against SQLite or import the cleaned CSV into PostgreSQL and use `sql/postgresql_analysis.sql`. The `powerbi/README.md` contains a report-page plan, import instructions, metric definitions and starter DAX measures for Power BI. The same output CSVs can be explored in Excel with PivotTables and slicers. Queries include monthly revenue, country performance, top products, RFM segments and cancellations.
+| Output | Purpose |
+|---|---|
+| `data/processed/retail_clean.csv` | Cleaned transaction-level data |
+| `data/processed/retail.db` | Queryable SQLite database |
+| `outputs/monthly_kpis.csv` | Monthly performance summary |
+| `outputs/country_kpis.csv` | Country-level summary |
+| `outputs/product_kpis.csv` | Product-level summary |
+| `outputs/customer_rfm.csv` | Customer recency/frequency/monetary features |
+| `outputs/cohort_retention.csv` | Cohort-based repeat-purchase analysis |
 
-## Data source and citation
-Chen, D. (2012). *Online Retail II*. UCI Machine Learning Repository. DOI: https://doi.org/10.24432/C5CG6D. Licensed CC BY 4.0. Dataset page: https://archive.ics.uci.edu/dataset/502/online+retail+ii
+The repository's `docs/run_summary.json` contains aggregate values generated by the pipeline. Treat them as descriptive historical transaction results, not forecasts or claims of business impact.
 
-## Limitations
-- No product cost data: profit and gross margin cannot be calculated honestly.
-- Returns/cancellations are inferred from invoice numbers beginning with `C`; validate this treatment before business use.
-- Customer IDs can be missing; customer-level metrics exclude rows without an ID.
-- Historical UK retailer data should not be presented as a current market benchmark.
+## SQL, Excel and Power BI
 
-## Reproducibility
-The GitHub Actions workflow downloads the public dataset, runs the pipeline, validates generated tables and database row counts, and captures a screenshot from the live dashboard. It does not claim business impact or profitability.
+- Start with `sql/analysis.sql` for SQLite queries.
+- Use `sql/postgresql_analysis.sql` for PostgreSQL-oriented examples.
+- See `powerbi/README.md` for a suggested report structure, import guidance, metric definitions and starter DAX measures.
+- The generated CSV files can also be opened in Excel for PivotTables, filters and charts.
+
+Power BI Desktop authoring is Windows-oriented; on macOS, use a Windows environment/VM for Desktop authoring or explore the generated CSV/SQL outputs with compatible tools.
+
+## Data source and attribution
+
+Chen, D. (2012). **Online Retail II**. UCI Machine Learning Repository.  
+Dataset: https://archive.ics.uci.edu/dataset/502/online+retail+ii  
+DOI: https://doi.org/10.24432/C5CG6D  
+The dataset is distributed under **CC BY 4.0**. Please retain attribution when redistributing derived material.
+
+## Data handling and limitations
+
+- Invoice identifiers beginning with `C` are treated as cancellation/return markers; this is an analytical convention that should be validated before operational use.
+- Customer-level calculations depend on Customer ID; records without an ID cannot contribute to customer-specific metrics.
+- The dataset has no cost-of-goods-sold field. Profit, gross margin, customer lifetime value and marketing ROI cannot be inferred from revenue alone.
+- Historical UK retailer transactions should not be represented as current market conditions.
+- The analysis is descriptive. It does not establish causal explanations for changes in sales.
+
+## Automated quality checks
+
+The GitHub Actions workflow installs dependencies, compiles the Python modules, downloads the public source workbook, executes the pipeline, validates generated outputs and captures a screenshot from the running dashboard. The latest verified run is linked below.
+
+**Latest verified workflow:** [Open successful GitHub Actions run](https://github.com/Himanshusharma000/ecommerce-business-intelligence/actions/runs/50578441291)
+
+---
+
+<div align="center">
+
+**Built as a reproducible portfolio case study — transparent metrics, documented assumptions, and runnable code.**
+
+</div>
