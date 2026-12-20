@@ -29,6 +29,9 @@ streamlit run app.py
 ```
 The UCI source workbook is about 43.5 MB and is intentionally not committed to Git. The downloader stores it in `data/raw/`; cleaned tables and the SQLite database are generated locally.
 
+## Verified run summary
+The CI workflow publishes aggregate results from the actual UCI dataset in [`docs/run_summary.json`](docs/run_summary.json). These figures describe historical transaction revenue only; they do not represent profit, current trading performance or business impact.
+
 ## Outputs
 - `data/processed/retail_clean.csv`
 - `data/processed/retail.db`
