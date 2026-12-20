@@ -8,5 +8,5 @@
   "period_start": "2009-12-01",
   "period_end": "2011-12-09",
   "currency": "GBP",
-  "interpretation": "Historical transaction revenue; not profit or margin."
+  "interpretation": "Sum of positive sales lines before deducting cancellations/returns; not profit, margin or net revenue after returns."
 }
