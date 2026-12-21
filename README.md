@@ -26,6 +26,31 @@ The aim is to demonstrate the practical workflow expected in a junior **Data Ana
 
 > **Important interpretation:** The source is historical data from a UK-based online retailer, not data from a current employer or live business. Revenue is calculated from quantity × unit price in GBP. The dataset does not include cost of goods sold, so this project does not claim profit or gross margin.
 
+## RetailIQ executive dashboard
+
+The Streamlit interface is an eight-page analytics workspace with a custom light theme, interactive Plotly charts, cached data loading, unified date/country filters and downloadable analytical tables.
+
+| Page | Included analytics |
+|---|---|
+| Executive overview | Gross sales, orders, customers, units, AOV, distinct SKUs, sales trend, market and product insights |
+| Sales performance | Monthly trends, order counts, average order value, weekday/hour heatmap |
+| Products | Revenue and unit rankings, product search, sales concentration and CSV export |
+| Markets | Market rankings, sales shares, average order value and order activity |
+| Customers | Recency/frequency/monetary percentiles, descriptive customer segments and repeat-purchase share |
+| Cohort retention | Within-filter first-observed cohorts and monthly retention heatmap |
+| Returns | Negative transaction amounts and invoice counts from SQLite with explicit limitations |
+| Data explorer | Searchable transaction preview and bounded CSV sample |
+
+Existing local installations can upgrade without redownloading or preprocessing the dataset:
+
+```bash
+git pull --ff-only
+source .venv/bin/activate
+streamlit run app.py
+```
+
+The original data pipeline and source files remain unchanged. Run `python test_dashboard.py` to execute offline tests of every dashboard page, country selection and filter reset. The fixture tests are not real-data analytics results.
+
 ## Business questions
 
 | Area | Questions explored |
