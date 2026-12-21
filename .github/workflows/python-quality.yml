@@ -23,6 +23,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Compile source
         run: python -m compileall -q .
+      - name: Test all eight dashboard pages offline
+        run: python test_dashboard.py
       - name: Download public UCI dataset
         run: python download_data.py
       - name: Run cleaning and BI pipeline
@@ -67,6 +69,7 @@ jobs:
                   try:
                       page.goto("http://127.0.0.1:8501", wait_until="domcontentloaded", timeout=8000)
                       page.get_by_text("E-commerce Business Intelligence", exact=True).wait_for(timeout=15000)
+                      page.get_by_text("Product leaders", exact=True).wait_for(timeout=30000)
                       last = None
                       break
                   except Exception as exc:
@@ -74,20 +77,33 @@ jobs:
                       time.sleep(2)
               if last:
                   raise last
+              page.wait_for_timeout(1500)
               page.screenshot(path="docs/screenshots/dashboard.png", full_page=True)
+              for label, heading, filename in [
+                  ("Sales performance", "Sales trends", "sales.png"),
+                  ("Customers", "Customer analytics", "customers.png"),
+                  ("Cohort retention", "Repeat-purchase cohorts", "cohorts.png"),
+                  ("Markets", "Market intelligence", "markets.png"),
+              ]:
+                  page.get_by_text(label, exact=True).first.click()
+                  page.get_by_text(heading, exact=True).wait_for(timeout=90000)
+                  page.wait_for_timeout(1500)
+                  page.screenshot(path=f"docs/screenshots/{filename}", full_page=True)
               browser.close()
           PY
       - name: Publish screenshot in repository
         run: |
-          cp docs/screenshots/dashboard.png /tmp/dashboard.png
+          mkdir -p /tmp/retail-shots
+          cp docs/screenshots/*.png /tmp/retail-shots/
           cp docs/run_summary.json /tmp/summary.json
           git fetch origin main
           git reset --hard origin/main
-          cp /tmp/dashboard.png docs/screenshots/dashboard.png
+          mkdir -p docs/screenshots
+          cp /tmp/retail-shots/*.png docs/screenshots/
           cp /tmp/summary.json docs/run_summary.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots/dashboard.png docs/run_summary.json
+          git add docs/screenshots docs/run_summary.json
           if ! git diff --cached --quiet; then
             git commit -m "Add verified dashboard screenshot and BI summary"
             git push
@@ -95,4 +111,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ecommerce-dashboard-screenshot
-          path: docs/screenshots/dashboard.png
+          path: docs/screenshots/
