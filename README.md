@@ -16,6 +16,12 @@
 
 ---
 
+## Premium portfolio workspace
+
+This repository is part of the three-project analytics suite. The [learning guide](docs/LEARNING_GUIDE.md) provides a verified project walkthrough, business use cases, formulas, technology explanations, interview questions and practice tasks. The shared one-command Mac setup and localhost launcher are available in [the portfolio hub](https://github.com/Himanshusharma000/ecommerce-business-intelligence/tree/main/portfolio).
+
+Run `bash portfolio/setup.sh` to update/download dependencies, reuse existing data and start all three applications. Open [the local suite](http://localhost:8500) after setup. The hub and all apps bind to localhost only.
+
 ## Project at a glance
 
 This project turns a large, messy retail transaction export into a reproducible analytics workflow. It downloads the UCI Online Retail II workbook, validates and cleans transaction records, derives business KPIs, stores analysis-ready data in SQLite, and presents the results through an interactive Streamlit dashboard.
