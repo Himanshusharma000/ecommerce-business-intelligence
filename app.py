@@ -76,7 +76,7 @@ def style(fig, height=345, currency=False):
 
 
 def chart(fig):
-    st.plotly_chart(fig, use_container_width=True, theme=None, config={"displaylogo":False,"responsive":True})
+    st.plotly_chart(fig, width="stretch", theme=None, config={"displaylogo":False,"responsive":True})
 
 
 def insight(title, description):
@@ -87,7 +87,7 @@ def table(d, formats=None):
     config = {}
     for name, fmt in (formats or {}).items():
         config[name] = st.column_config.NumberColumn(name, format=fmt)
-    st.dataframe(d, use_container_width=True, hide_index=True, column_config=config)
+    st.dataframe(d, width="stretch", hide_index=True, column_config=config)
 
 
 def download(d, filename):
@@ -177,13 +177,13 @@ d=load_sales(str(DATA), DATA.stat().st_mtime)
 lo,hi=d.InvoiceDate.min().date(),d.InvoiceDate.max().date()
 st.sidebar.markdown('<div class="brand">retail<i>IQ</i> <span style="font-size:.7em;color:#64748b;">/ BI</span></div>',unsafe_allow_html=True)
 st.sidebar.caption("Historical retail analytics")
-page=st.sidebar.radio("Workspace",["Executive overview","Sales performance","Products","Markets","Customers","Cohort retention","Returns","Data explorer"], label_visibility="collapsed")
+page=st.sidebar.radio("Workspace",["Executive overview","Sales performance","Products","Markets","Customers","Cohort retention","Returns","Data explorer","Learning & downloads"], label_visibility="collapsed")
 st.sidebar.divider()
 st.sidebar.subheader("Filters")
 def reset_filters():
     st.session_state["retail_dates"]=(lo,hi)
     st.session_state["retail_countries"]=[]
-st.sidebar.button("Reset filters", on_click=reset_filters, use_container_width=True)
+st.sidebar.button("Reset filters", on_click=reset_filters, width="stretch")
 dates=st.sidebar.date_input("Invoice date range",(lo,hi),min_value=lo,max_value=hi,key="retail_dates")
 if not isinstance(dates,(tuple,list)) or len(dates)!=2:
     st.info("Select both a start and end date to continue.")
@@ -359,6 +359,15 @@ elif page=="Returns":
         chart(ranked_bar(g.head(10),"ReturnValue","Country","Markets with negative transaction value",True))
         table(g,{"ReturnValue":"£%.2f"}); download(g,"returns_by_market.csv")
 
+elif page=="Learning & downloads":
+    st.subheader("Understand the retail analytics workflow")
+    st.write("From Excel transactions to actionable BI: acquire, clean, aggregate, persist, visualize and interpret.")
+    st.markdown("**Python / Pandas:** clean and group transactions. **SQLite / SQL:** query analytical tables. **Plotly / Streamlit:** build interactive charts and filters. **GitHub Actions:** automate reproducibility checks.")
+    guide=ROOT/"docs"/"LEARNING_GUIDE.md"
+    if guide.exists():
+        st.markdown(guide.read_text())
+        st.download_button("Download learning guide",guide.read_text(),"RetailIQ-learning-guide.md","text/markdown")
+    st.markdown("[Dataset](https://archive.ics.uci.edu/dataset/502/online+retail+ii) · [Repository](https://github.com/Himanshusharma000/ecommerce-business-intelligence)")
 else:
     st.subheader("Transaction explorer")
     st.caption(f'{len(f):,} positive transaction lines in this selection. Search and download up to 10,000 rows; this does not modify the dataset.')
